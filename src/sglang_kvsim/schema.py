@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import array
 import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 
 @dataclass
@@ -30,12 +31,33 @@ class TraceTurn:
     priority: int = 0
     messages_delta: List[Dict[str, str]] = field(default_factory=list)
     recorded_assistant_text: Optional[str] = None
+    _packed_key_cache: Optional[Tuple[memoryview, int]] = field(
+        default=None, init=False, repr=False, compare=False
+    )
 
-    def key_sequence(self) -> tuple[List[int], int]:
+    def key_sequence(self) -> Tuple[Sequence[int], int]:
         """Return (sequence, unit_tokens) preferring token_ids when available, else hash_ids."""
         if self.token_ids:
             return self.token_ids, 1
         return self.hash_ids, self.block_size
+
+    def packed_key_view(self) -> Tuple[memoryview, int]:
+        """Return zero-copy `int64` memoryview and unit_tokens, cached for fast repeated sweeps."""
+        cached = self._packed_key_cache
+        if cached is not None:
+            return cached
+        seq, unit_tokens = self.key_sequence()
+        if isinstance(seq, array.array) and seq.typecode == "q":
+            arr = seq
+        else:
+            arr = array.array("q", seq)
+        mv = memoryview(arr)
+        self._packed_key_cache = (mv, unit_tokens)
+        return mv, unit_tokens
+
+    def invalidate_key_cache(self) -> None:
+        """Clear cached key view if `hash_ids` or `token_ids` was mutated in-place."""
+        self._packed_key_cache = None
 
 
 @dataclass
@@ -70,10 +92,13 @@ class TraceDataset:
     def to_sglang_agentic_trace(self, include_subagents: bool = True) -> Dict[str, Any]:
         """Export to extended SGLang `bench_serving` (`agentic-trace`) JSON format.
 
-        Maintains full compatibility with upstream `AgenticTraceDataset`
-        (`metadata` + `conversations`, where each turn carries `messages` and
-        `prompt_tokens`), while adding `session_id`, `arrival_offset_s`,
-        `tool_call_delay_s`, `output_tokens`, `block_size`, `hash_ids`, and
+        Maintains strict compatibility with upstream
+        `sglang.benchmark.datasets.agentic_trace.AgenticTraceDataset`
+        (`metadata` + `conversations`, where turn 0 includes `[system, user]`
+        messages and subsequent turns hold non-assistant message deltas), while
+        preserving `session_id`, `parent_session_id`, `subagent_id`,
+        `arrival_offset_s`, `tool_call_delay_s`, `api_time_s`, `ttft_s`,
+        `output_tokens`, `block_size`, `hash_ids`, `priority`, and
         `recorded_assistant_text` for deterministic closed-loop alignment.
         """
         conversations: List[List[Dict[str, Any]]] = []
@@ -88,33 +113,68 @@ class TraceDataset:
             for traj_key, traj_turns in grouped.items():
                 conv_turns: List[Dict[str, Any]] = []
                 for idx, turn in enumerate(traj_turns):
-                    msgs = turn.messages_delta or [
-                        {
-                            "role": "system" if idx == 0 else "user",
-                            "content": (
-                                f"[synthetic-turn session={turn.session_id} "
-                                f"turn={turn.turn_id} tokens={turn.input_tokens}]"
-                            ),
-                        }
-                    ]
-                    conv_turns.append(
-                        {
-                            "messages": msgs,
-                            "prompt_tokens": turn.input_tokens,
-                            "output_tokens": turn.output_tokens,
-                            "session_id": turn.session_id,
-                            "trajectory_id": traj_key,
-                            "parent_session_id": turn.parent_session_id,
-                            "subagent_id": turn.subagent_id,
-                            "arrival_offset_s": round(turn.arrival_offset_s, 6),
-                            "tool_call_delay_s": round(turn.tool_call_delay_s, 6),
-                            "api_time_s": round(turn.api_time_s, 6),
-                            "block_size": turn.block_size,
-                            "hash_ids": turn.hash_ids,
-                            "priority": turn.priority,
-                            "recorded_assistant_text": turn.recorded_assistant_text,
-                        }
+                    if turn.messages_delta:
+                        msgs = turn.messages_delta
+                    elif idx == 0:
+                        # Upstream `AgenticTraceDataset` & chat templates expect
+                        # `[system, user]` on turn 0 rather than a lone system msg.
+                        msgs = [
+                            {
+                                "role": "system",
+                                "content": (
+                                    f"Agentic workspace session={turn.session_id} "
+                                    f"trajectory={traj_key}."
+                                ),
+                            },
+                            {
+                                "role": "user",
+                                "content": (
+                                    f"[synthetic-turn session={turn.session_id} "
+                                    f"turn={turn.turn_id} tokens={turn.input_tokens}]"
+                                ),
+                            },
+                        ]
+                    else:
+                        msgs = [
+                            {
+                                "role": "user",
+                                "content": (
+                                    f"[tool-result session={turn.session_id} "
+                                    f"turn={turn.turn_id} delay_s={turn.tool_call_delay_s:.2f} "
+                                    f"tokens={turn.input_tokens}]"
+                                ),
+                            }
+                        ]
+
+                    hash_list = (
+                        turn.hash_ids.tolist()
+                        if isinstance(turn.hash_ids, array.array)
+                        else list(turn.hash_ids)
                     )
+                    entry: Dict[str, Any] = {
+                        "messages": msgs,
+                        "prompt_tokens": turn.input_tokens,
+                        "output_tokens": turn.output_tokens,
+                        "session_id": turn.session_id,
+                        "trajectory_id": traj_key,
+                        "parent_session_id": turn.parent_session_id,
+                        "subagent_id": turn.subagent_id,
+                        "arrival_offset_s": round(turn.arrival_offset_s, 6),
+                        "tool_call_delay_s": round(turn.tool_call_delay_s, 6),
+                        "api_time_s": round(turn.api_time_s, 6),
+                        "ttft_s": round(turn.ttft_s, 6) if turn.ttft_s is not None else None,
+                        "block_size": turn.block_size,
+                        "hash_ids": hash_list,
+                        "priority": turn.priority,
+                        "recorded_assistant_text": turn.recorded_assistant_text,
+                    }
+                    if turn.token_ids:
+                        entry["token_ids"] = (
+                            turn.token_ids.tolist()
+                            if isinstance(turn.token_ids, array.array)
+                            else list(turn.token_ids)
+                        )
+                    conv_turns.append(entry)
                 if conv_turns:
                     conversations.append(conv_turns)
 
@@ -157,6 +217,7 @@ class TraceDataset:
                     )
                 )
                 prev_end = arrival + api_time
+                ttft_raw = raw_turn.get("ttft_s")
                 turn = TraceTurn(
                     turn_id=turn_counter,
                     session_id=sid,
@@ -170,6 +231,7 @@ class TraceDataset:
                     token_ids=[int(x) for x in raw_turn.get("token_ids", [])],
                     parent_session_id=raw_turn.get("parent_session_id"),
                     subagent_id=raw_turn.get("subagent_id"),
+                    ttft_s=float(ttft_raw) if ttft_raw is not None else None,
                     priority=int(raw_turn.get("priority", 0)),
                     messages_delta=list(raw_turn.get("messages", [])),
                     recorded_assistant_text=raw_turn.get("recorded_assistant_text"),
@@ -190,17 +252,31 @@ class TraceDataset:
     def summary(self) -> Dict[str, Any]:
         """Compute basic dataset statistics."""
         turns = self.all_turns()
+        sub_turns = sum(1 for t in turns if t.subagent_id is not None)
+        delays = [t.tool_call_delay_s for t in turns if t.tool_call_delay_s > 0]
         return {
             "num_sessions": len(self.sessions),
             "num_requests": len(turns),
+            "main_requests": len(turns) - sub_turns,
+            "subagent_requests": sub_turns,
             "total_input_tokens": sum(t.input_tokens for t in turns),
             "total_output_tokens": sum(t.output_tokens for t in turns),
-            "subagent_requests": sum(1 for t in turns if t.subagent_id is not None),
+            "max_input_tokens": max((t.input_tokens for t in turns), default=0),
+            "mean_tool_delay_s": round(sum(delays) / len(delays), 3) if delays else 0.0,
         }
 
     def to_dict(self) -> Dict[str, Any]:
         """Serialize dataset to plain JSON-compatible dictionary."""
+        sessions_out = []
+        for s in self.sessions:
+            d = asdict(s)
+            for t in d["turns"]:
+                if isinstance(t.get("hash_ids"), array.array):
+                    t["hash_ids"] = t["hash_ids"].tolist()
+                if isinstance(t.get("token_ids"), array.array):
+                    t["token_ids"] = t["token_ids"].tolist()
+            sessions_out.append(d)
         return {
             "metadata": self.metadata,
-            "sessions": [asdict(s) for s in self.sessions],
+            "sessions": sessions_out,
         }

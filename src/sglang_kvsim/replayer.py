@@ -130,7 +130,7 @@ class ClosedLoopReplayer:
                     "session_id": session_id,
                     "trajectory_id": trajectory_id,
                     "turn_id": turn.turn_id,
-                    "hash_ids": turn.hash_ids,
+                    "hash_ids": list(turn.hash_ids),
                     "prompt_tokens_hint": turn.input_tokens,
                     "priority": turn.priority,
                 },
@@ -279,13 +279,20 @@ def create_mock_sglang_app(sim_config: SimConfig, unit_tokens: int = 64):
         state["clock"] += 1.0
         t_now = state["clock"]
 
-        matched, _ = cache.match_prefix(hash_ids, t_now)
+        max_match = (
+            ((prompt_tokens - 1) // sim_config.page_size) * sim_config.page_size
+            if (sim_config.match_max_minus_one and prompt_tokens > 1)
+            else (0 if sim_config.match_max_minus_one else len(cache._align_key(hash_ids)) * unit_tokens)
+        )
+        matched, mnode = cache.match_prefix(hash_ids, t_now, max_tokens=max_match)
+        cache.inc_lock_ref(mnode)
         aligned_tokens = len(cache._align_key(hash_ids)) * unit_tokens
         needed = max(0, aligned_tokens - matched)
         if cache.total_cached_tokens + needed > sim_config.capacity_tokens:
             cache.evict((cache.total_cached_tokens + needed) - sim_config.capacity_tokens)
-        _, node = cache.insert(hash_ids, t_now, priority=priority)
+        _, node = cache.insert(hash_ids, t_now, priority=priority, inserted_len_tokens=matched)
         cache.inc_lock_ref(node)
+        cache.dec_lock_ref(mnode)
         cache.dec_lock_ref(node)
 
         state["total_prompt"] += prompt_tokens
