@@ -1,0 +1,21 @@
+{
+  "contest": "ModelScope AI Hackathon Tour 2027 (AIHT2027)",
+  "event_id": 455,
+  "topic": "3.2",
+  "topic_title": "Agentic 负载的 trace 集、回放器与离线 KV 缓存仿真器",
+  "gate_0_status": "UNLOCKED_PUBLIC_ASSETS",
+  "calibration_status": "PENDING_REAL_SERVER_CALIBRATION",
+  "required_policies": ["lru", "slru", "tlru", "priority"],
+  "acceptance_criteria": {
+    "metric": "mean_abs_error_percentage_points",
+    "pass_mean_mae_pp": 2.0,
+    "pass_max_single_cell_pp": 5.0,
+    "excellent_mean_mae_pp": 1.0,
+    "rank_after_pass": "lowest_mean_mae_pp"
+  },
+  "public_baselines": {
+    "sglang_repo": "https://github.com/sgl-project/sglang",
+    "hisim_repo": "https://github.com/alibaba/tair-kvcache/tree/main/hisim",
+    "weka_dataset": "semianalysisai/cc-traces-weka-062126"
+  }
+}

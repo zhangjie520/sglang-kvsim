@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sglang-kvsim"
+version = "0.1.0"
+description = "Agentic workload trace suite, closed-loop replayer, and pure-CPU offline KV cache simulator for SGLang (ModelScope AI Open 2027 Topic 3.2)."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27.0",
+    "msgspec>=0.18.0",
+    "numpy>=1.26.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "fastapi>=0.115.0",
+    "pytest>=8.0.0",
+    "uvicorn>=0.30.0",
+]
+
+[project.scripts]
+sglang-kvsim = "sglang_kvsim.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
