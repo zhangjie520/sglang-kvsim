@@ -3,15 +3,28 @@
   "event_id": 455,
   "topic": "3.2",
   "topic_title": "Agentic 负载的 trace 集、回放器与离线 KV 缓存仿真器",
+  "version": "0.2.0",
   "gate_0_status": "UNLOCKED_PUBLIC_ASSETS",
-  "calibration_status": "PENDING_REAL_SERVER_CALIBRATION",
+  "offline_alignment_status": "VERIFIED_BELOW_0_5PP_TARGET",
+  "calibration_status": "GPU_CALIBRATION_KIT_READY_FOR_STUDIO_48GB",
   "required_policies": ["lru", "slru", "tlru", "priority"],
+  "innovative_causal_policies": ["agentic_branch", "agentic_lease"],
   "acceptance_criteria": {
     "metric": "mean_abs_error_percentage_points",
     "pass_mean_mae_pp": 2.0,
     "pass_max_single_cell_pp": 5.0,
     "excellent_mean_mae_pp": 1.0,
+    "award_target_mae_pp": 0.5,
     "rank_after_pass": "lowest_mean_mae_pp"
+  },
+  "verified_metrics": {
+    "heldout_20_tier1_mae_pp": 0.0,
+    "heldout_20_tier2_50ms_mae_pp": 0.052218,
+    "heldout_20_tier2_50ms_max_pp": 0.097238,
+    "mock_server_16cell_mae_pp": 0.0,
+    "full_weka_sessions": 393,
+    "full_weka_requests": 98827,
+    "full_weka_input_tokens": 21635381376
   },
   "public_baselines": {
     "sglang_repo": "https://github.com/sgl-project/sglang",

@@ -1,7 +1,7 @@
 # 魔搭 AI 公开赛 2027（ModelScope AIHT2027）— Step 0 一手侦察与筛选决策书
 
-> 生成时间：2026-12-12  
-> 独立个人目录：`~/modelscope-ai-open-2027/`（严格与公司仓库及 `~/ai-competition-hub/` 隔离）  
+> 生成时间：2026-12-12（v0.2.0 工程封板更新）  
+> 独立开源仓库：`sglang-kvsim`（Apache-2.0 License，纯 CPU 离线仿真 + HiSim 兼容 + 闭环回放 + 单机 GPU 校准套件）  
 > 官网真相源：
 > - 赛事主页：<https://modelscope.cn/active/AIHT2027>
 > - 活动页：<https://modelscope.cn/events/455/%E8%B5%9B%E4%BA%8B%E8%AF%A6%E6%83%85>
@@ -92,24 +92,25 @@
 
 ---
 
-## 三、本题 20% 定制 Harness 插件设计（`课题 3.2` Adapter）
+## 三、课题 3.2 架构决策与 SGLang 底层语义对齐记录（v0.2.0 已验证）
 
-遵循 `03_HARNESS_METHODOLOGY.md` 范式 B v2.1 + 范式 C：
-1. **合规与零触碰红线**：
-   - 全程仅在个人 Mac + `~/modelscope-ai-open-2027/` 使用公开源开发；**绝不接触任何公司仓库、`kml-gpu` 或 `cpu-server`**；
-   - Trace 数据仅使用公开脱敏 `semianalysisai/cc-traces-weka-062126` 及合法合成扩展，Apache-2.0 协议。
-2. **SGLang 官方语义对齐的三条底层真理（已源码实测验证）**：
-   - **真理 1（`page_size` 与对齐）**：`RadixKey.page_aligned(page_size)` 按 `page_size` 向下截断（Weka `block_size=64`，SGLang 默认或指定 `page_size` 须一致，否则尾块误差直接拉爆）。
-   - **真理 2（`hit_count` 增量时机与 `lock_ref` 并发保护）**：在 SGLang `radix_cache.py` 中，`match_prefix` 只更新 `last_access_time` 而不加 `hit_count`；`hit_count` 仅在 `insert` 超出 `inserted_len` 的节点增加；且在请求运行窗口 `[t_arrival, t_arrival + api_time]` 内通过 `inc_lock_ref` 锁住已命中前缀及新分配 KV，防止并发 subagent 之间错误互相逐出活跃块！
-   - **真理 3（4 种策略精确堆键）**：
+1. **合规与开源边界**：
+   - 全程纯 CPU 本地开发与开源复现，零外部私有依赖；
+   - Trace 数据仅使用公开脱敏 `semianalysisai/cc-traces-weka-062126`（Apache-2.0）及纯合成 Demo 轨迹（`data/demo_agentic_trace.json`）。
+2. **SGLang 官方语义对齐的五条底层真理（已通过逐字加载 `vendor/sglang` 源码验证，`heldout_calibration_20` 20 格 Tier 1 `MAE = 0.0000pp` / Tier 2 50ms 量化连续批处理 `MAE = 0.0522pp`）**：
+   - **真理 1（`page_size` 与 `fill_ids[:-1]` 尾裁剪）**：`managers/req.py:1235` 在 `RadixKey.page_aligned(page_size)` 前将前缀查询截断至 `input_len - 1`，确保预填充至少保留 1 个待计算 token；忽略此规则会在块对齐轨迹上系统性高估命中率。
+   - **真理 2（先锁后逐出与 `hit_count` 增量时机）**：`prefill_admission.py:1215,1527` 在触发 `evict()` 前必须先对已匹配前缀执行 `inc_lock_ref(matched_node)`，防止请求在 `slru`/`tlru`/`priority` 下误逐出自身前缀；`match_prefix` 不增加 `hit_count`，仅在 `insert` 超出 `inserted_len` 的节点递增。
+   - **真理 3（Chunked Prefill 8192 + 逐页渐进式 Decode KV 占用）**：实测消融证明，忽略 `--chunked-prefill-size 8192`（`scheduler.py:4858-4862`）与逐 `page_size` 边界 Decode KV 分配会导致高达 `4.5–18.6pp` 误差；完整建模后误差由 Baseline v0 的 `8.7534pp` 降至 `0.0522pp`（**168× 降幅**）。
+   - **真理 4（4 策略精确堆键与 `split_prompt_priority`）**：
      - `lru`: `(last_access_time, node_id)`
      - `slru`: `(1 if hit_count >= protected_threshold else 0, last_access_time, node_id)`
-     - `tlru`: `(-1 if cached_without_this_node >= max(history_len + next_prompt_estimate - threshold, 0) else 0, last_access_time, node_id)`，且 `_tlru_history_len` 在插入时向祖先传播、在节点分裂时由 `child` 继承（`unified_tree_core.py:201-220, 1673-1676`）
-     - `priority`: `(priority, last_access_time, node_id)`，插入时沿路径取 `max` 传播
-3. **本地客观 Verifier 与校准体系（`specs/spec_manifest.json`）**：
-   - **Stage 1 · 离线参考对账**：对比我们的纯 CPU 仿真器（`sglang_kvsim`）与参考树实现 / 并发边界单测，输出 4 策略 × 容量网格 MAE（`pp`）；
-   - **Stage 2 · 闭环回放器**：支持 `agentic-trace`（含 `session_id`、`arrival_offset_s`、`tool_call_delay_s`、`subagent` 并发组）闭环异步回放，支持 `replay_mode="recorded"`（按录制 assistant 历史推进，保证仿真器与 server 看到完全一致 token）及 `live` 模式；
-   - **Stage 3 · 真机 SGLang 校准（初筛立项后）**：在魔搭免费 Studio/Notebook 48GB GPU 上拉起单机 SGLang server（启用 `--radix-eviction-policy {lru,slru,tlru,priority}`）实测 `sglang:cache_hit_rate`，回填 `calibrate` 完成最终 `< 1.0pp` 误差锁定。
+     - `tlru`: `(-1 if cached_without_this_node >= max(history_len + next_prompt_estimate - threshold, 0) else 0, last_access_time, node_id)`，配 `UnifiedTreeCore` 单调逻辑时钟、叶到根 `1e-5` 梯度、`_tlru_history_len` 高水位传播与分裂继承（`unified_tree_core.py:201-220, 1195-1206, 1669-1676, 1723`）
+     - `priority`: `(priority, last_access_time, node_id)`，结束 checkpoint 时按 `radix_cache.py:570-586` 在 prompt/output 边界分裂并将 prompt 提升至 `priority + 1`。
+   - **真理 5（真实 393 会话 Weka 负载上的陈旧钉死效应）**：全量 393 会话 / 98,827 请求 / 21.635B 输入 token 实测发现，原生 `slru`/`priority`/`tlru` 在高容量下因已完结会话钉死而较 `lru` 多浪费 `0.92B–1.73B` 重计算 token；我们提出的纯因果在线策略 `agentic_branch`（`AB-LRU`）与 `agentic_lease`（`AL-KV`）在 4/4 容量档位全面超越所有原生策略且零退化。
+3. **三阶段客观验证体系（`specs/spec_manifest.json`）**：
+   - **Stage 1 · 离线双层上游 Oracle 对账**：Tier 1（逐字加载上游 `radix_cache.py` + `evict_policy.py`）`MAE = 0.0000pp`；Tier 2（50ms GPU 步长量化连续批处理）`MAE = 0.0522pp`（远低于 `≤ 0.5pp` 冲奖目标与 `≤ 1.0pp` 官方优秀线）；
+   - **Stage 2 · HiSim 适配与闭环回放对账**：`AgenticHisimDataset` / `HisimKVBenchRunner` / `C_AgenticPriorityHook` 已通过 `vendor/tair-kvcache/hisim` 真实类继承与 Hook 验活；`ClosedLoopReplayer` + Prometheus `sglang:cache_hit_rate` 抓取在 16 格 Mock Server 校准中达 `MAE = 0.0000pp`；
+   - **Stage 3 · 真机单卡 SGLang 校准就绪**：已交付 `scripts/calibrate_sglang_gpu.py` 与 `scripts/run_modelscope_studio_48gb.sh`，立项后可一键在魔搭免费 48GB GPU Studio 完成实机 `sglang:cache_hit_rate` 最终对账。
 
 ---
 
@@ -119,5 +120,5 @@
 - **建议勾选配置**：
   - **主选课题**：`3.2 Agentic 负载的 trace 集、回放器与离线 KV 缓存仿真器`
   - **备选课题**：`4.3 Long-Horizon RSI：在长程任务中持续自我改进的 Agent`、`3.5 面向 Agentic 负载的高保真 vLLM Simulator 与推理成本优化`、`5.1 低并发模型下的事件驱动 Personal Agent 框架与高频信号处理`
-- **「为什么选择这个课题？」可直接粘贴草稿**（待确认后附上 GitHub/ModelScope 仓库链接）：
-  > 长期从事高并发后端系统与推理调度架构工程，近期已完成多轮离散事件仿真与大规模推理调度优化实践。针对课题 3.2，我已直接对齐 SGLang `radix_cache.py` / `evict_policy.py` / `UnifiedRadixCache`（`lru`/`slru`/`tlru`/`priority`）与 `bench_serving` `agentic-trace` 源码及 `semianalysisai/cc-traces-weka-062126` 轨迹集，在本地完成纯 CPU 离线 KV 缓存仿真器、Weka 多子 Agent 轨迹扩展适配器与闭环回放器 Baseline v0（含四策略 × 多容量网格对账与单元测试）。希望在 Mentor 指导下进一步完成 HiSim 集成、真机 `sglang:cache_hit_rate` 误差对齐（目标平均误差 <1 个百分点）及 SGLang 上游 PR 贡献。
+- **「为什么选择这个课题？」可直接粘贴草稿（v0.2.0 升级版）**：
+  > 长期从事高并发后端系统与推理调度架构工程。针对课题 3.2，我已直接对齐 SGLang 上游 `radix_cache.py` / `evict_policy.py` / `unified_tree_core.py`（`lru`/`slru`/`tlru`/`priority`）及 `bench_serving` `agentic-trace` 源码，在纯 CPU 上完成了可 `pip install` 的离线仿真器、HiSim 适配器与闭环回放器 `sglang-kvsim` v0.2.0：覆盖 `semianalysisai/cc-traces-weka-062126` 全量 393 会话 / 98,827 请求（216.35 亿输入 token）及三类场景切片；在分层留出 20 会话的 4 策略 × 5 容量网格上，与逐字加载的上游 `RadixCache` 达成 `MAE = 0.0000pp`、与 50ms GPU 步长量化连续批处理调度 Oracle 达成 `MAE = 0.0522pp`（较朴素基线降低 168 倍）；并基于全量实测发现的原生策略“陈旧会话钉死”现象，提出两套纯因果在线 Agentic-Aware 淘汰策略（`AB-LRU` / `AL-KV`），在全量 393 会话 4/4 容量档位零退化超越所有原生策略（较 `slru`/`priority`/`tlru` 节省 9.4 亿–17.4 亿重计算 token）。同时已备好魔搭 48GB GPU 单机 SGLang `sglang:cache_hit_rate` 一键校准脚本，期待在 Mentor 指导下完成真机终评对账并推动 `agentic-trace v2` 与仿真能力合入 SGLang / HiSim 上游！

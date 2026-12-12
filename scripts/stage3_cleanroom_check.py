@@ -56,9 +56,10 @@ def check_pillar_1_fidelity() -> Tuple[bool, str]:
     if not heldout_report.is_file():
         return False, "Missing ledger/heldout_20_oracle_alignment.json"
     data = json.loads(heldout_report.read_text(encoding="utf-8"))
-    t1_mae = float(data["tier1_upstream_radix"]["mean_abs_err_pp"])
-    t2_mae = float(data["tier2_tick50ms_continuous_batching"]["mean_abs_err_pp"])
-    t2_max = float(data["tier2_tick50ms_continuous_batching"]["max_abs_err_pp"])
+    summary = data["summary"]
+    t1_mae = float(summary["tier1_three_phase"]["mae_pp"])
+    t2_mae = float(summary["tier2_continuous_batching"]["mae_pp"])
+    t2_max = float(summary["tier2_continuous_batching"]["max_err_pp"])
     if t1_mae > 0.05 or t2_mae > 0.5 or t2_max > 2.0:
         return (
             False,
