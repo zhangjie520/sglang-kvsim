@@ -1,0 +1,320 @@
+{
+  "schema": "heldout-calibration-split-v1",
+  "name": "heldout_calibration_20",
+  "source": "weka_full_traces.jsonl",
+  "selection_policy": {
+    "method": "deterministic_quantile_stratified_disjoint",
+    "quotas": {
+      "single_long_context": 7,
+      "multi_subagent_fork": 7,
+      "long_tool_gap": 6
+    },
+    "rules": {
+      "single_long_context": "subagent_groups == 0 and max_input_tokens >= 262144",
+      "multi_subagent_fork": "subagent_groups >= 5",
+      "long_tool_gap": "max_tool_delay_s >= 300.0 and main_requests >= 10 (preferring pure gap regime)"
+    }
+  },
+  "summary": {
+    "num_sessions": 20,
+    "num_requests": 9423,
+    "main_requests": 3451,
+    "subagent_groups": 120,
+    "subagent_requests": 5972,
+    "total_input_tokens": 2026720960,
+    "max_input_tokens": 989120,
+    "max_tool_delay_s": 340710.558
+  },
+  "session_ids": [
+    "0a279af1bec84c6ab033bb03f5d8bfd6b08d",
+    "0ede42538334da8586bc60008762abfc0ab7",
+    "1fc68c514c7fb89dbc498ae9da77d5476cec",
+    "264478eebbb2068593da2293ea8b67b31d4e",
+    "4c7288cfa9373e0a49308bb974b43d422ab5",
+    "68264e5ae56c9fc98128957cc5905b525b02",
+    "6ec3296ff5a1f4f0ed4507093863aa53a4cc",
+    "873df670bb4cc874c04b79732390b76504b7",
+    "8b4fa919eeed70e24f88f378ad22b98d2d0d",
+    "94055207ca7ba1e62a4bdaf29652e35fdf14",
+    "9b4c7d4f454ed602b394dfd8fb1e1d06d552",
+    "9d511bd67ef86e954290ef5269e43903ef31",
+    "a056a538bde9830937a99d153a52b1244ffe",
+    "c002c6bbe260bc87ee6ff7cea1b366cee2ed",
+    "c95351c4b0d7203d3b7eaac3cde6bff066bd",
+    "d5654f5758cb492c6ad55ad95bc7e268b7a4",
+    "da7f35eb92538719bc0ea317a0b25bb25162",
+    "df2101848c1e9d5ebdbd09f6770bf3ccba9b",
+    "e3dbfa26bddbcb04c48a73dab3fa353d45f4",
+    "e44d05579c383a55dbe214c6f6f45b9fd70f"
+  ],
+  "regimes": {
+    "single_long_context": [
+      "0a279af1bec84c6ab033bb03f5d8bfd6b08d",
+      "264478eebbb2068593da2293ea8b67b31d4e",
+      "68264e5ae56c9fc98128957cc5905b525b02",
+      "873df670bb4cc874c04b79732390b76504b7",
+      "9b4c7d4f454ed602b394dfd8fb1e1d06d552",
+      "a056a538bde9830937a99d153a52b1244ffe",
+      "c002c6bbe260bc87ee6ff7cea1b366cee2ed"
+    ],
+    "multi_subagent_fork": [
+      "0ede42538334da8586bc60008762abfc0ab7",
+      "1fc68c514c7fb89dbc498ae9da77d5476cec",
+      "6ec3296ff5a1f4f0ed4507093863aa53a4cc",
+      "94055207ca7ba1e62a4bdaf29652e35fdf14",
+      "c95351c4b0d7203d3b7eaac3cde6bff066bd",
+      "d5654f5758cb492c6ad55ad95bc7e268b7a4",
+      "df2101848c1e9d5ebdbd09f6770bf3ccba9b"
+    ],
+    "long_tool_gap": [
+      "4c7288cfa9373e0a49308bb974b43d422ab5",
+      "8b4fa919eeed70e24f88f378ad22b98d2d0d",
+      "9d511bd67ef86e954290ef5269e43903ef31",
+      "da7f35eb92538719bc0ea317a0b25bb25162",
+      "e3dbfa26bddbcb04c48a73dab3fa353d45f4",
+      "e44d05579c383a55dbe214c6f6f45b9fd70f"
+    ]
+  },
+  "sessions": [
+    {
+      "session_id": "0a279af1bec84c6ab033bb03f5d8bfd6b08d",
+      "regime": "single_long_context",
+      "num_requests": 150,
+      "main_requests": 150,
+      "subagent_groups": 0,
+      "subagent_requests": 0,
+      "total_input_tokens": 38823680,
+      "max_input_tokens": 373568,
+      "max_tool_delay_s": 1609.996,
+      "mean_tool_delay_s": 49.181
+    },
+    {
+      "session_id": "0ede42538334da8586bc60008762abfc0ab7",
+      "regime": "multi_subagent_fork",
+      "num_requests": 163,
+      "main_requests": 19,
+      "subagent_groups": 6,
+      "subagent_requests": 144,
+      "total_input_tokens": 9765760,
+      "max_input_tokens": 162368,
+      "max_tool_delay_s": 643.756,
+      "mean_tool_delay_s": 71.407
+    },
+    {
+      "session_id": "1fc68c514c7fb89dbc498ae9da77d5476cec",
+      "regime": "multi_subagent_fork",
+      "num_requests": 849,
+      "main_requests": 764,
+      "subagent_groups": 5,
+      "subagent_requests": 85,
+      "total_input_tokens": 409729408,
+      "max_input_tokens": 989120,
+      "max_tool_delay_s": 30829.856,
+      "mean_tool_delay_s": 210.896
+    },
+    {
+      "session_id": "264478eebbb2068593da2293ea8b67b31d4e",
+      "regime": "single_long_context",
+      "num_requests": 282,
+      "main_requests": 282,
+      "subagent_groups": 0,
+      "subagent_requests": 0,
+      "total_input_tokens": 89528960,
+      "max_input_tokens": 568064,
+      "max_tool_delay_s": 1772.058,
+      "mean_tool_delay_s": 12.439
+    },
+    {
+      "session_id": "4c7288cfa9373e0a49308bb974b43d422ab5",
+      "regime": "long_tool_gap",
+      "num_requests": 37,
+      "main_requests": 37,
+      "subagent_groups": 0,
+      "subagent_requests": 0,
+      "total_input_tokens": 3465344,
+      "max_input_tokens": 154240,
+      "max_tool_delay_s": 12409.442,
+      "mean_tool_delay_s": 758.74
+    },
+    {
+      "session_id": "68264e5ae56c9fc98128957cc5905b525b02",
+      "regime": "single_long_context",
+      "num_requests": 110,
+      "main_requests": 110,
+      "subagent_groups": 0,
+      "subagent_requests": 0,
+      "total_input_tokens": 18514432,
+      "max_input_tokens": 289408,
+      "max_tool_delay_s": 7051.574,
+      "mean_tool_delay_s": 73.579
+    },
+    {
+      "session_id": "6ec3296ff5a1f4f0ed4507093863aa53a4cc",
+      "regime": "multi_subagent_fork",
+      "num_requests": 316,
+      "main_requests": 101,
+      "subagent_groups": 12,
+      "subagent_requests": 215,
+      "total_input_tokens": 44833792,
+      "max_input_tokens": 386240,
+      "max_tool_delay_s": 14995.579,
+      "mean_tool_delay_s": 442.071
+    },
+    {
+      "session_id": "873df670bb4cc874c04b79732390b76504b7",
+      "regime": "single_long_context",
+      "num_requests": 154,
+      "main_requests": 154,
+      "subagent_groups": 0,
+      "subagent_requests": 0,
+      "total_input_tokens": 36491840,
+      "max_input_tokens": 424640,
+      "max_tool_delay_s": 75268.955,
+      "mean_tool_delay_s": 578.939
+    },
+    {
+      "session_id": "8b4fa919eeed70e24f88f378ad22b98d2d0d",
+      "regime": "long_tool_gap",
+      "num_requests": 101,
+      "main_requests": 101,
+      "subagent_groups": 0,
+      "subagent_requests": 0,
+      "total_input_tokens": 14780096,
+      "max_input_tokens": 216960,
+      "max_tool_delay_s": 372.402,
+      "mean_tool_delay_s": 11.984
+    },
+    {
+      "session_id": "94055207ca7ba1e62a4bdaf29652e35fdf14",
+      "regime": "multi_subagent_fork",
+      "num_requests": 638,
+      "main_requests": 212,
+      "subagent_groups": 22,
+      "subagent_requests": 426,
+      "total_input_tokens": 93279232,
+      "max_input_tokens": 645504,
+      "max_tool_delay_s": 5248.453,
+      "mean_tool_delay_s": 179.448
+    },
+    {
+      "session_id": "9b4c7d4f454ed602b394dfd8fb1e1d06d552",
+      "regime": "single_long_context",
+      "num_requests": 100,
+      "main_requests": 100,
+      "subagent_groups": 0,
+      "subagent_requests": 0,
+      "total_input_tokens": 16086720,
+      "max_input_tokens": 262720,
+      "max_tool_delay_s": 5967.979,
+      "mean_tool_delay_s": 120.513
+    },
+    {
+      "session_id": "9d511bd67ef86e954290ef5269e43903ef31",
+      "regime": "long_tool_gap",
+      "num_requests": 118,
+      "main_requests": 27,
+      "subagent_groups": 3,
+      "subagent_requests": 91,
+      "total_input_tokens": 17060608,
+      "max_input_tokens": 265920,
+      "max_tool_delay_s": 3572.131,
+      "mean_tool_delay_s": 211.77
+    },
+    {
+      "session_id": "a056a538bde9830937a99d153a52b1244ffe",
+      "regime": "single_long_context",
+      "num_requests": 172,
+      "main_requests": 172,
+      "subagent_groups": 0,
+      "subagent_requests": 0,
+      "total_input_tokens": 37089408,
+      "max_input_tokens": 325184,
+      "max_tool_delay_s": 7355.51,
+      "mean_tool_delay_s": 101.676
+    },
+    {
+      "session_id": "c002c6bbe260bc87ee6ff7cea1b366cee2ed",
+      "regime": "single_long_context",
+      "num_requests": 182,
+      "main_requests": 182,
+      "subagent_groups": 0,
+      "subagent_requests": 0,
+      "total_input_tokens": 95555840,
+      "max_input_tokens": 954240,
+      "max_tool_delay_s": 239501.585,
+      "mean_tool_delay_s": 2336.862
+    },
+    {
+      "session_id": "c95351c4b0d7203d3b7eaac3cde6bff066bd",
+      "regime": "multi_subagent_fork",
+      "num_requests": 99,
+      "main_requests": 77,
+      "subagent_groups": 7,
+      "subagent_requests": 22,
+      "total_input_tokens": 14697280,
+      "max_input_tokens": 273344,
+      "max_tool_delay_s": 58.303,
+      "mean_tool_delay_s": 4.848
+    },
+    {
+      "session_id": "d5654f5758cb492c6ad55ad95bc7e268b7a4",
+      "regime": "multi_subagent_fork",
+      "num_requests": 4095,
+      "main_requests": 285,
+      "subagent_groups": 39,
+      "subagent_requests": 3810,
+      "total_input_tokens": 771002368,
+      "max_input_tokens": 873600,
+      "max_tool_delay_s": 27161.739,
+      "mean_tool_delay_s": 306.44
+    },
+    {
+      "session_id": "da7f35eb92538719bc0ea317a0b25bb25162",
+      "regime": "long_tool_gap",
+      "num_requests": 618,
+      "main_requests": 477,
+      "subagent_groups": 4,
+      "subagent_requests": 141,
+      "total_input_tokens": 208110784,
+      "max_input_tokens": 791040,
+      "max_tool_delay_s": 17523.239,
+      "mean_tool_delay_s": 102.506
+    },
+    {
+      "session_id": "df2101848c1e9d5ebdbd09f6770bf3ccba9b",
+      "regime": "multi_subagent_fork",
+      "num_requests": 1022,
+      "main_requests": 108,
+      "subagent_groups": 19,
+      "subagent_requests": 914,
+      "total_input_tokens": 87442944,
+      "max_input_tokens": 376000,
+      "max_tool_delay_s": 61425.026,
+      "mean_tool_delay_s": 881.634
+    },
+    {
+      "session_id": "e3dbfa26bddbcb04c48a73dab3fa353d45f4",
+      "regime": "long_tool_gap",
+      "num_requests": 20,
+      "main_requests": 20,
+      "subagent_groups": 0,
+      "subagent_requests": 0,
+      "total_input_tokens": 654272,
+      "max_input_tokens": 55680,
+      "max_tool_delay_s": 340710.558,
+      "mean_tool_delay_s": 18149.647
+    },
+    {
+      "session_id": "e44d05579c383a55dbe214c6f6f45b9fd70f",
+      "regime": "long_tool_gap",
+      "num_requests": 197,
+      "main_requests": 73,
+      "subagent_groups": 3,
+      "subagent_requests": 124,
+      "total_input_tokens": 19808192,
+      "max_input_tokens": 273280,
+      "max_tool_delay_s": 1311.63,
+      "mean_tool_delay_s": 53.869
+    }
+  ]
+}

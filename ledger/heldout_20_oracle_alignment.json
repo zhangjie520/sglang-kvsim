@@ -1,0 +1,585 @@
+{
+  "schema": "oracle-alignment-benchmark-v1",
+  "dataset": "heldout_calibration_20",
+  "source": "weka_full_traces.jsonl",
+  "session_start_stride_s": 20.0,
+  "page_size": 64,
+  "tlru_threshold_tokens": 65536,
+  "tlru_next_prompt_estimate_tokens": 4096,
+  "tier2_oracle_config": {
+    "chunked_prefill_size": 8192,
+    "page_by_page_decode": true,
+    "scheduler_tick_s": 0.05
+  },
+  "dataset_summary": {
+    "num_sessions": 20,
+    "num_requests": 9423,
+    "main_requests": 3451,
+    "subagent_requests": 5972,
+    "total_input_tokens": 2026720960,
+    "total_output_tokens": 8772634,
+    "max_input_tokens": 989120,
+    "mean_tool_delay_s": 163.675
+  },
+  "policies": [
+    "lru",
+    "slru",
+    "tlru",
+    "priority"
+  ],
+  "capacities_tokens": [
+    131072,
+    262144,
+    524288,
+    1048576,
+    2097152
+  ],
+  "num_cells": 20,
+  "runtime_s": 179.62,
+  "summary": {
+    "tier1_three_phase": {
+      "mae_pp": 0.0,
+      "max_err_pp": 0.0,
+      "passes_official_gate_2pp": true,
+      "passes_excellent_gate_1pp": true,
+      "passes_award_gate_0_5pp": true
+    },
+    "tier2_continuous_batching": {
+      "mae_pp": 0.052218,
+      "max_err_pp": 0.097238,
+      "passes_official_gate_2pp": true,
+      "passes_excellent_gate_1pp": true,
+      "passes_award_gate_0_5pp": true
+    },
+    "baseline_v0_vs_tier1": {
+      "mae_pp": 3.781228,
+      "max_err_pp": 6.074177,
+      "passes_official_gate_2pp": false,
+      "passes_excellent_gate_1pp": false,
+      "passes_award_gate_0_5pp": false
+    },
+    "baseline_v0_vs_tier2": {
+      "mae_pp": 8.753428,
+      "max_err_pp": 18.602666,
+      "passes_official_gate_2pp": false,
+      "passes_excellent_gate_1pp": false,
+      "passes_award_gate_0_5pp": false
+    },
+    "per_policy": {
+      "lru": {
+        "tier1_mae_pp": 0.0,
+        "tier1_max_pp": 0.0,
+        "tier2_mae_pp": 0.050383,
+        "tier2_max_pp": 0.08875,
+        "baseline_v0_vs_tier2_mae_pp": 8.768991,
+        "baseline_v0_vs_tier2_max_pp": 18.5792
+      },
+      "slru": {
+        "tier1_mae_pp": 0.0,
+        "tier1_max_pp": 0.0,
+        "tier2_mae_pp": 0.051647,
+        "tier2_max_pp": 0.097238,
+        "baseline_v0_vs_tier2_mae_pp": 8.754919,
+        "baseline_v0_vs_tier2_max_pp": 18.5792
+      },
+      "tlru": {
+        "tier1_mae_pp": 0.0,
+        "tier1_max_pp": 0.0,
+        "tier2_mae_pp": 0.054971,
+        "tier2_max_pp": 0.079972,
+        "baseline_v0_vs_tier2_mae_pp": 8.822147,
+        "baseline_v0_vs_tier2_max_pp": 18.594121
+      },
+      "priority": {
+        "tier1_mae_pp": 0.0,
+        "tier1_max_pp": 0.0,
+        "tier2_mae_pp": 0.05187,
+        "tier2_max_pp": 0.089745,
+        "baseline_v0_vs_tier2_mae_pp": 8.667656,
+        "baseline_v0_vs_tier2_max_pp": 18.602666
+      }
+    }
+  },
+  "cells": [
+    {
+      "policy": "lru",
+      "capacity_tokens": 131072,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.5705806407607291,
+        "oracle_hit_rate": 0.5705806407607291,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 870313216
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.44484491441781904,
+        "oracle_hit_rate": 0.4455304118431775,
+        "abs_err_pp": 0.068549742535845,
+        "sim_recompute_tokens": 1125144448,
+        "oracle_chunk_checkpoints": 142544
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.6313224135206063,
+        "abs_err_vs_tier1_pp": 6.074177275987713,
+        "abs_err_vs_tier2_pp": 18.579200167742876
+      },
+      "elapsed_s": 62.841
+    },
+    {
+      "policy": "lru",
+      "capacity_tokens": 262144,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.575435173868237,
+        "oracle_hit_rate": 0.575435173868237,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 860474432
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.47645838329910006,
+        "oracle_hit_rate": 0.47729873973376186,
+        "abs_err_pp": 0.08403564346617931,
+        "sim_recompute_tokens": 1061072768,
+        "oracle_chunk_checkpoints": 134771
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.6345325801535107,
+        "abs_err_vs_tier1_pp": 5.909740628527372,
+        "abs_err_vs_tier2_pp": 15.72338404197488
+      },
+      "elapsed_s": 62.699
+    },
+    {
+      "policy": "lru",
+      "capacity_tokens": 524288,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.6279514827734352,
+        "oracle_hit_rate": 0.6279514827734352,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 754038528
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.6179909917150114,
+        "oracle_hit_rate": 0.6188784942550749,
+        "abs_err_pp": 0.08875025400635339,
+        "sim_recompute_tokens": 774225664,
+        "oracle_chunk_checkpoints": 100313
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.6755981326605514,
+        "abs_err_vs_tier1_pp": 4.76466498871162,
+        "abs_err_vs_tier2_pp": 5.671963840547645
+      },
+      "elapsed_s": 53.756
+    },
+    {
+      "policy": "lru",
+      "capacity_tokens": 1048576,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.810454972548367,
+        "oracle_hit_rate": 0.810454972548367,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 384154880
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.8644415262770065,
+        "oracle_hit_rate": 0.8643655493650196,
+        "abs_err_pp": 0.0075976911986908036,
+        "sim_recompute_tokens": 274739200,
+        "oracle_chunk_checkpoints": 40480
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.8284708478072876,
+        "abs_err_vs_tier1_pp": 1.8015875258920677,
+        "abs_err_vs_tier2_pp": 3.5894701557732
+      },
+      "elapsed_s": 33.58
+    },
+    {
+      "policy": "lru",
+      "capacity_tokens": 2097152,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.9695495210154633,
+        "oracle_hit_rate": 0.9695495210154633,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 61714624
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.9730413958910259,
+        "oracle_hit_rate": 0.9730712371968562,
+        "abs_err_pp": 0.002984130583028044,
+        "sim_recompute_tokens": 54637568,
+        "oracle_chunk_checkpoints": 14023
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.9702618598270183,
+        "abs_err_vs_tier1_pp": 0.07123388115549689,
+        "abs_err_vs_tier2_pp": 0.28093773698378843
+      },
+      "elapsed_s": 29.192
+    },
+    {
+      "policy": "slru",
+      "capacity_tokens": 131072,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.5705806407607291,
+        "oracle_hit_rate": 0.5705806407607291,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 870313216
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.44484491441781904,
+        "oracle_hit_rate": 0.4455304118431775,
+        "abs_err_pp": 0.068549742535845,
+        "sim_recompute_tokens": 1125144448,
+        "oracle_chunk_checkpoints": 142544
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.6313224135206063,
+        "abs_err_vs_tier1_pp": 6.074177275987713,
+        "abs_err_vs_tier2_pp": 18.579200167742876
+      },
+      "elapsed_s": 63.976
+    },
+    {
+      "policy": "slru",
+      "capacity_tokens": 262144,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.575470036092191,
+        "oracle_hit_rate": 0.575470036092191,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 860403776
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.4764639094668464,
+        "oracle_hit_rate": 0.4773042659015082,
+        "abs_err_pp": 0.08403564346617931,
+        "sim_recompute_tokens": 1061061568,
+        "oracle_chunk_checkpoints": 134770
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.6345325801535107,
+        "abs_err_vs_tier1_pp": 5.906254406131961,
+        "abs_err_vs_tier2_pp": 15.722831425200246
+      },
+      "elapsed_s": 71.238
+    },
+    {
+      "policy": "slru",
+      "capacity_tokens": 524288,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.6278684007886315,
+        "oracle_hit_rate": 0.6278684007886315,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 754206912
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.6180009072388535,
+        "oracle_hit_rate": 0.6189732917155009,
+        "abs_err_pp": 0.0972384476647381,
+        "sim_recompute_tokens": 774205568,
+        "oracle_chunk_checkpoints": 100289
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.6755981326605514,
+        "abs_err_vs_tier1_pp": 4.772973187191987,
+        "abs_err_vs_tier2_pp": 5.662484094505049
+      },
+      "elapsed_s": 61.868
+    },
+    {
+      "policy": "slru",
+      "capacity_tokens": 1048576,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.8079910596079295,
+        "oracle_hit_rate": 0.8079910596079295,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 389148544
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.8633577026804914,
+        "oracle_hit_rate": 0.8632760732883524,
+        "abs_err_pp": 0.008162939213895992,
+        "sim_recompute_tokens": 276935808,
+        "oracle_chunk_checkpoints": 40742
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.8284708478072876,
+        "abs_err_vs_tier1_pp": 2.047978819935814,
+        "abs_err_vs_tier2_pp": 3.4805225481064794
+      },
+      "elapsed_s": 42.488
+    },
+    {
+      "policy": "slru",
+      "capacity_tokens": 2097152,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.9592246186667946,
+        "oracle_hit_rate": 0.9592246186667946,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 82640320
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.9669688006779187,
+        "oracle_hit_rate": 0.9669663060079075,
+        "abs_err_pp": 0.00024946700112327136,
+        "sim_recompute_tokens": 66945024,
+        "oracle_chunk_checkpoints": 15479
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.9702618598270183,
+        "abs_err_vs_tier1_pp": 1.1037241160223643,
+        "abs_err_vs_tier2_pp": 0.32955538191108413
+      },
+      "elapsed_s": 35.593
+    },
+    {
+      "policy": "tlru",
+      "capacity_tokens": 131072,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.570527810597074,
+        "oracle_hit_rate": 0.570527810597074,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 870420288
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.4446531721860714,
+        "oracle_hit_rate": 0.4453219016395824,
+        "abs_err_pp": 0.06687294535109856,
+        "sim_recompute_tokens": 1125533056,
+        "oracle_chunk_checkpoints": 142585
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.6312631098461625,
+        "abs_err_vs_tier1_pp": 6.073529924908849,
+        "abs_err_vs_tier2_pp": 18.594120820658013
+      },
+      "elapsed_s": 71.946
+    },
+    {
+      "policy": "tlru",
+      "capacity_tokens": 262144,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.5753048826218287,
+        "oracle_hit_rate": 0.5753048826218287,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 860738496
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.47543528439159183,
+        "oracle_hit_rate": 0.47623499980974193,
+        "abs_err_pp": 0.07997154181501043,
+        "sim_recompute_tokens": 1063146304,
+        "oracle_chunk_checkpoints": 135002
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.6344880866086272,
+        "abs_err_vs_tier1_pp": 5.918320398679855,
+        "abs_err_vs_tier2_pp": 15.825308679888527
+      },
+      "elapsed_s": 70.611
+    },
+    {
+      "policy": "tlru",
+      "capacity_tokens": 524288,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.6282129494530909,
+        "oracle_hit_rate": 0.6282129494530909,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 753508608
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.6139028275505672,
+        "oracle_hit_rate": 0.61467904886127,
+        "abs_err_pp": 0.07762213107027627,
+        "sim_recompute_tokens": 782511232,
+        "oracle_chunk_checkpoints": 101182
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.6756155637725284,
+        "abs_err_vs_tier1_pp": 4.740261431943749,
+        "abs_err_vs_tier2_pp": 6.09365149112584
+      },
+      "elapsed_s": 54.214
+    },
+    {
+      "policy": "tlru",
+      "capacity_tokens": 1048576,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.8107941845136886,
+        "oracle_hit_rate": 0.8107941845136886,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 383467392
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.8507443669009077,
+        "oracle_hit_rate": 0.8504335436487517,
+        "abs_err_pp": 0.03108232521560339,
+        "sim_recompute_tokens": 302499520,
+        "oracle_chunk_checkpoints": 43515
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.8287283988023689,
+        "abs_err_vs_tier1_pp": 1.7934214288680361,
+        "abs_err_vs_tier2_pp": 2.170514484638275
+      },
+      "elapsed_s": 36.021
+    },
+    {
+      "policy": "tlru",
+      "capacity_tokens": 2097152,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.9645662439885163,
+        "oracle_hit_rate": 0.9645662439885163,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 71814336
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.9505916709915508,
+        "oracle_hit_rate": 0.9503986024795441,
+        "abs_err_pp": 0.019306851200673325,
+        "sim_recompute_tokens": 100136896,
+        "oracle_chunk_checkpoints": 19110
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.9646699780516406,
+        "abs_err_vs_tier1_pp": 0.010373406312425004,
+        "abs_err_vs_tier2_pp": 1.4271375572096456
+      },
+      "elapsed_s": 28.114
+    },
+    {
+      "policy": "priority",
+      "capacity_tokens": 131072,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.5705200739622291,
+        "oracle_hit_rate": 0.5705200739622291,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 870435968
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.44460365772306415,
+        "oracle_hit_rate": 0.4452255568521875,
+        "abs_err_pp": 0.062189912912336,
+        "sim_recompute_tokens": 1125633408,
+        "oracle_chunk_checkpoints": 142611
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.6312522154011769,
+        "abs_err_vs_tier1_pp": 6.073214143894779,
+        "abs_err_vs_tier2_pp": 18.60266585489894
+      },
+      "elapsed_s": 62.529
+    },
+    {
+      "policy": "priority",
+      "capacity_tokens": 262144,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.5750369740094857,
+        "oracle_hit_rate": 0.5750369740094857,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 861281472
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.4753955907181223,
+        "oracle_hit_rate": 0.47619495877715695,
+        "abs_err_pp": 0.0799368059034633,
+        "sim_recompute_tokens": 1063226752,
+        "oracle_chunk_checkpoints": 135013
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.6342032521339297,
+        "abs_err_vs_tier1_pp": 5.916627812444397,
+        "abs_err_vs_tier2_pp": 15.800829335677275
+      },
+      "elapsed_s": 53.099
+    },
+    {
+      "policy": "priority",
+      "capacity_tokens": 524288,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.6272141341055653,
+        "oracle_hit_rate": 0.6272141341055653,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 755532928
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.6144320449520589,
+        "oracle_hit_rate": 0.6153294945940658,
+        "abs_err_pp": 0.08974496420068867,
+        "sim_recompute_tokens": 781438656,
+        "oracle_chunk_checkpoints": 101065
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.6741463294483322,
+        "abs_err_vs_tier1_pp": 4.693219534276693,
+        "abs_err_vs_tier2_pp": 5.881683485426636
+      },
+      "elapsed_s": 46.338
+    },
+    {
+      "policy": "priority",
+      "capacity_tokens": 1048576,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.8090718201286081,
+        "oracle_hit_rate": 0.8090718201286081,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 386958144
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.8542007795685894,
+        "oracle_hit_rate": 0.8539846590425552,
+        "abs_err_pp": 0.021612052603425802,
+        "sim_recompute_tokens": 295494336,
+        "oracle_chunk_checkpoints": 42772
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.8266389705665254,
+        "abs_err_vs_tier1_pp": 1.7567150437917234,
+        "abs_err_vs_tier2_pp": 2.7345688476029806
+      },
+      "elapsed_s": 30.014
+    },
+    {
+      "policy": "priority",
+      "capacity_tokens": 2097152,
+      "total_input_tokens": 2026720960,
+      "tier1_three_phase": {
+        "sim_hit_rate": 0.9650947982498784,
+        "oracle_hit_rate": 0.9650947982498784,
+        "abs_err_pp": 0.0,
+        "sim_recompute_tokens": 70743104
+      },
+      "tier2_continuous_batching": {
+        "sim_hit_rate": 0.9631919018590502,
+        "oracle_hit_rate": 0.9631332297466347,
+        "abs_err_pp": 0.005867211241550319,
+        "sim_recompute_tokens": 74599744,
+        "oracle_chunk_checkpoints": 16192
+      },
+      "baseline_v0_ablation": {
+        "v0_hit_rate": 0.9663185444137312,
+        "abs_err_vs_tier1_pp": 0.12237461638527902,
+        "abs_err_vs_tier2_pp": 0.3185314667096484
+      },
+      "elapsed_s": 24.545
+    }
+  ]
+}
