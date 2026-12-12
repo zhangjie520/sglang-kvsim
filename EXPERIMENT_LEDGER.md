@@ -32,29 +32,29 @@ Mode: Continuous batching (`chunk=8192`, `page_size=64`, `stride=10s`, 24 full-c
 | Capacity | `lru` (best native) | `slru` | `tlru` | `priority` | **`agentic_branch` (AB-LRU)** | **`agentic_lease` (AL-KV)** | `AL-KV` vs `lru` | `AL-KV` vs `tlru` |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **1M** | 27.343% | 27.335% | 27.090% | 27.177% | **27.347%** | **27.355%** | +0.012 pp (+2.62M) | +0.265 pp (+0.057B) |
-| **2M** | 41.971% | 41.849% | 41.053% | 41.470% | **41.979%** | **41.975%** | +0.005 pp (+0.97M) | +0.922 pp (+0.200B) |
-| **4M** | 56.650% | 55.625% | 54.602% | 55.572% | **56.663%** | **56.666%** | +0.016 pp (+3.41M) | +2.064 pp (+0.447B) |
-| **8M** | 76.267% | 73.157% | 71.512% | 73.370% | **76.293%** | **76.323%** | +0.056 pp (+12.00M) | +4.811 pp (+1.041B) |
+| **2M** | 41.971% | 41.849% | 41.053% | 41.470% | **41.979%** | **41.975%** | +0.004 pp (+0.97M) | +0.923 pp (+0.200B) |
+| **4M** | 56.650% | 55.625% | 54.602% | 55.572% | **56.663%** | **56.666%** | +0.016 pp (+3.41M) | +2.064 pp (+0.446B) |
+| **8M** | 76.267% | 73.157% | 71.512% | 73.370% | **76.293%** | **76.323%** | +0.055 pp (+12.00M) | +4.811 pp (+1.041B) |
 | **4-Cap Recompute Saved** | 0.000B | **-0.923B** | **-1.725B** | **-1.004B** | **+11.17M** *(4/4 wins)* | **+19.01M** *(4/4 wins)* | **+19.01M** | **+1.744B** |
 
-**Core Systems Finding**: Native SGLang `slru` / `priority` / `tlru` regress **-0.92B to -1.73B** tokens against `lru` at high capacity due to **stale-session pinning** (finished long sessions hold protected tiers). Both causal policies (`AB-LRU` & `AL-KV`) eliminate stale pinning via bounded Hill subagent mortality and inverse-EWMA adaptive tool-wait leases, winning **4/4 capacities** with zero regression.
+**Core Systems Finding**: Native SGLang `slru` / `priority` / `tlru` regress **-0.923B to -1.725B** tokens against `lru` at high capacity (up to `-4.76pp` for `tlru` at 8M) due to **stale-session pinning**. Both causal policies (`AB-LRU` & `AL-KV`) eliminate stale pinning via bounded Hill subagent mortality and inverse-EWMA adaptive tool-wait leases, winning **4/4 capacities** with zero regression.
 
 ---
 
 ## 3. Scenario-Sliced Benchmarks (`Cap = 2M`, `stride = 15s`) + Non-Causal Belady* Roofline
 
-| Slice (25 sessions each) | Input Tokens | `tlru` | `priority` | `slru` | `lru` | **`AB-LRU`** | **`AL-KV`** | Belady* (Non-Causal) |
+| Slice (25 sess; `heldout_20` = 20 sess) | Input Tokens | `tlru` | `priority` | `slru` | `lru` | **`AB-LRU`** | **`AL-KV`** | Belady* (Non-Causal) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `single_long_context` (0 subagents) | 2.32B | 92.41% | 94.05% | 93.78% | 94.05% | 94.05% | **94.08%** (+0.56% sav) | 95.12% |
 | `multi_subagent_fork` (972 sub-groups) | 7.01B | 86.57% | 87.19% | 89.27% | 89.78% | **89.85%** (+3.28pp vs tlru) | **89.82%** | 91.93% |
-| `long_tool_gap` (max delay ≥ 300s) | 0.70B | 92.38% | 93.81% | 93.30% | 94.27% | **94.32%** | 94.26% | 95.45% |
-| `heldout_calibration_20` (`stride=20s`) | 2.03B | 95.77% | 96.44% | 96.51% | 97.31% | **97.37%** (+2.25% sav) | **97.35%** | 97.89% |
+| `long_tool_gap` (max delay ≥ 300s) | 0.70B | 92.38% | 93.81% | 93.30% | 94.27% | **94.32%** (+0.77% sav) | 94.26% | 95.45% |
+| `heldout_calibration_20` (`stride=20s`) | 2.03B | 95.06% | 96.31% | 96.70% | 97.31% | **97.37%** (+2.28% sav) | **97.35%** | 97.89% |
 
 ---
 
 ## 4. Engineering, HiSim Integration & Verification Status
 
 - **HiSim / `sglang-simulator` Compatibility**: `AgenticHisimDataset`, `HisimKVBenchRunner` (verified direct `BaseBenchmarkRunner` subclass), `export_hisim_collection_jsonl`, and `C_AgenticPriorityHook` (verified with `hisim.hook.install_class_hooks`).
-- **GPU Live Calibration Kit**: `scripts/calibrate_sglang_gpu.py` + `scripts/run_modelscope_studio_48gb.sh` ready for 1-command ModelScope 48GB Studio calibration (`sglang:cache_hit_rate` + `cached_tokens`).
-- **Unit & Integration Tests**: **38 / 38 passed** (`tests/test_{kvsim,replayer_and_weka,sglang_alignment,hisim_integration,slicer_and_innovations}.py`).
+- **GPU Live Calibration Kit**: `scripts/calibrate_sglang_gpu.py` (forwarding `--radix-eviction-policy-config` for `tlru`/`slru`) + `scripts/run_modelscope_studio_48gb.sh` ready for 1-command ModelScope 48GB Studio calibration.
+- **Unit & Integration Tests**: **39 / 39 passed** (`tests/test_{kvsim,replayer_and_weka,sglang_alignment,hisim_integration,slicer_and_innovations}.py`), fresh-clone safe with `data/demo_agentic_trace.json`.
 - **Ledgers**: `ledger/{heldout_20_oracle_alignment,weka_393_catalog,weka_393_full_benchmark,weka_scenario_slices_benchmark}.json`.

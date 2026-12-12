@@ -28,11 +28,11 @@
 ![Full 393-Session Weka Policy Comparison](docs/figures/weka_393_policy_comparison.png)
 
 3. **Agentic-Aware Causal KV Eviction Innovations (`AB-LRU` & `AL-KV`)**:
-   - **Empirical discovery on 86.54B evaluated tokens (393 sessions × 4 capacities)**: Native SGLang `slru`, `priority`, and `tlru` all suffer severe **stale-session pinning regressions** against `lru` (`-0.923B`, `-1.004B`, and `-1.725B` wasted recomputed tokens; up to `-4.81pp` at 8M capacity).
+   - **Empirical discovery on 86.54B evaluated tokens (393 sessions × 4 capacities)**: Native SGLang `slru`, `priority`, and `tlru` all suffer severe **stale-session pinning regressions** against `lru` (`-0.923B`, `-1.004B`, and `-1.725B` wasted recomputed tokens; up to `-4.76pp` for `tlru` vs `lru` at 8M capacity).
    - We introduce two **100% causal, online, zero-lookahead** strategies pluggable directly into SGLang `EvictionStrategy`:
      - **`agentic_branch` (`AB-LRU`)**: Fork-aware shared-trunk protection + bounded Hill subagent completion mortality + superseded intra-session fork demotion.
      - **`agentic_lease` (`AL-KV`)**: Online inverse-EWMA adaptive tool-wait lease shielding active main-session spines while reaping cold/overdue sessions and finished subagent scratchpads.
-   - Both win **4/4 capacities on the full 393-session Weka corpus** with zero regression (`AL-KV` saves **+19.01M** tokens vs `lru`, **+0.94B** vs `slru`, **+1.02B** vs `priority`, and **+1.74B** vs `tlru`), and close 10–15% of the remaining non-causal **Belady Roofline** gap (`+2.25%` recompute reduction on `heldout_20 @ 2M`).
+   - Both win **4/4 capacities on the full 393-session Weka corpus** with zero regression (`AL-KV` saves **+19.01M** tokens vs `lru`, **+0.94B** vs `slru`, **+1.02B** vs `priority`, and **+1.74B** vs `tlru`, beating `tlru` by `+4.81pp` at 8M), and close up to **10.4%** of the remaining non-causal **Belady Roofline** gap (`+2.28%` recompute reduction on `heldout_20 @ 2M`).
 
 ![Scenario-Sliced Evaluation vs Belady Roofline](docs/figures/scenario_slice_breakdown.png)
 
@@ -69,7 +69,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 
-# 2. Run the full 38-test unit, alignment, HiSim, and innovation suite
+# 2. Run the full 39-test unit, alignment, HiSim, CLI, and innovation suite
 pytest -v
 
 # 3. Simulate & sweep immediately on the bundled demo agentic trace (zero downloads)
@@ -120,14 +120,14 @@ Once provisioned on a single 48GB GPU (e.g., ModelScope Studio / Notebook), veri
 bash scripts/run_modelscope_studio_48gb.sh --mock
 
 # Live single-GPU SGLang server sweep (4 policies × 4 capacities)
-MODEL_PATH="Qwen/Qwen2.5-7B-Instruct" \
-TRACE_PATH="data/demo_agentic_trace.json" \
+MODEL_ID="Qwen/Qwen2.5-7B-Instruct" \
+TRACE_INPUT="data/demo_agentic_trace.json" \
 bash scripts/run_modelscope_studio_48gb.sh
 ```
 
 ---
 
-## Verification & Stage 3 Cleanroom Check
+## Release Cleanroom Verification
 
 ```bash
 python scripts/stage3_cleanroom_check.py

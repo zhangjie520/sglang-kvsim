@@ -256,7 +256,10 @@ def test_exported_agentic_trace_loads_in_upstream_sglang_dataset(tmp_path: Path)
     sglang_root = _default_sglang_root()
     assert sglang_root is not None
     trace_path = tmp_path / "upstream_compat.json"
-    ds = load_weka_traces(WEKA_SAMPLE, max_traces=2)
+    if WEKA_SAMPLE.is_file():
+        ds = load_weka_traces(WEKA_SAMPLE, max_traces=2)
+    else:
+        ds = TraceDataset.from_agentic_trace(ROOT / "data" / "demo_agentic_trace.json")
     ds.save_agentic_trace(trace_path)
 
     # Load verbatim `vendor/sglang/python/sglang/benchmark/datasets/agentic_trace.py`

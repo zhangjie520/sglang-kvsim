@@ -12,24 +12,30 @@ from sglang_kvsim.radix_sim import RadixCacheSimulator, SimConfig, simulate_data
 from sglang_kvsim.schema import TraceDataset, TraceSession, TraceTurn
 
 
+UPSTREAM_EVICT_POLICY = (
+    Path(__file__).resolve().parents[1]
+    / "vendor"
+    / "sglang"
+    / "python"
+    / "sglang"
+    / "srt"
+    / "mem_cache"
+    / "evict_policy.py"
+)
+
+
 def _load_upstream_evict_policy():
-    ep_path = (
-        Path(__file__).resolve().parents[1]
-        / "vendor"
-        / "sglang"
-        / "python"
-        / "sglang"
-        / "srt"
-        / "mem_cache"
-        / "evict_policy.py"
-    )
-    spec = importlib.util.spec_from_file_location("sglang_upstream_evict_policy", ep_path)
+    spec = importlib.util.spec_from_file_location("sglang_upstream_evict_policy", UPSTREAM_EVICT_POLICY)
     assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
+@pytest.mark.skipif(
+    not UPSTREAM_EVICT_POLICY.is_file(),
+    reason="optional vendor/sglang checkout not present in fresh clone",
+)
 def test_upstream_evict_policy_priority_parity():
     """Verify exact priority tuple parity against upstream SGLang `evict_policy.py`."""
     up = _load_upstream_evict_policy()

@@ -236,6 +236,17 @@ def _launch_and_calibrate_cell(
         policy,
         "--enable-metrics",
     ]
+    if policy == "tlru":
+        tlru_cfg = json.dumps(
+            {
+                "threshold": args.tlru_threshold_tokens,
+                "next_prompt_estimate": args.tlru_next_prompt_estimate_tokens,
+            }
+        )
+        cmd.extend(["--radix-eviction-policy-config", tlru_cfg])
+    elif policy == "slru":
+        slru_cfg = json.dumps({"protected_threshold": args.slru_protected_threshold})
+        cmd.extend(["--radix-eviction-policy-config", slru_cfg])
     if args.chunked_prefill_size > 0:
         cmd.extend(["--chunked-prefill-size", str(args.chunked_prefill_size)])
     if args.mem_fraction_static is not None:

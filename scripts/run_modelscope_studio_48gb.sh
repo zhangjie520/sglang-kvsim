@@ -15,7 +15,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-MODEL_ID="${MODEL_ID:-Qwen/Qwen2.5-7B-Instruct}"
+MODEL_ID="${MODEL_ID:-${MODEL_PATH:-Qwen/Qwen2.5-7B-Instruct}}"
 PORT="${PORT:-30000}"
 HOST="${HOST:-127.0.0.1}"
 PAGE_SIZE="${PAGE_SIZE:-64}"
@@ -29,7 +29,7 @@ MAX_TRACES="${MAX_TRACES:-5}"
 STRIDE_S="${STRIDE_S:-30.0}"
 TIME_SCALE="${TIME_SCALE:-0.05}"
 REPLAY_MODE="${REPLAY_MODE:-recorded}"
-TRACE_INPUT="${TRACE_INPUT:-${REPO_ROOT}/data/weka_sample_5.jsonl}"
+TRACE_INPUT="${TRACE_INPUT:-${TRACE_PATH:-${REPO_ROOT}/data/demo_agentic_trace.json}}"
 OUTPUT_JSON="${OUTPUT_JSON:-${REPO_ROOT}/results/gpu_calibration_48gb.json}"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 

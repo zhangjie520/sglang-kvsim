@@ -28,11 +28,11 @@
 ![全量 393 会话 Weka 策略对比](docs/figures/weka_393_policy_comparison.png)
 
 3. **超越原生策略的纯因果在线 Agentic-Aware KV 淘汰创新（`AB-LRU` & `AL-KV`）**：
-   - **全量 865.4 亿 token 评测（393 会话 × 4 容量）的关键系统发现**：在真实多租户编码 Agent 负载下，原生 `slru` / `priority` / `tlru` 均因**已完结长会话陈旧钉死（stale-session pinning）**导致相对 `lru` 显著退化（分别多浪费 **9.23 亿 / 10.04 亿 / 17.25 亿** 重计算 token，8M 容量下 `tlru` 命中率低 `4.81pp`）。
+   - **全量 865.4 亿 token 评测（393 会话 × 4 容量）的关键系统发现**：在真实多租户编码 Agent 负载下，原生 `slru` / `priority` / `tlru` 均因**已完结长会话陈旧钉死（stale-session pinning）**导致相对 `lru` 显著退化（分别多浪费 **9.23 亿 / 10.04 亿 / 17.25 亿** 重计算 token，8M 容量下 `tlru` 较 `lru` 低 `4.76pp`）。
    - 提出两套 **100% 因果在线、零未来窥探、可直接接入 SGLang `EvictionStrategy`** 的新策略：
      - **`agentic_branch`（`AB-LRU`）**：分支共享主干保护 + 有界 Hill 子 Agent 完结衰减曲线 + 同会话弃用分叉降权；
      - **`agentic_lease`（`AL-KV`）**：基于在线逆向 EWMA 的自适应工具等待租约保护（保护仍在工具等待窗口内的主会话主干，过期立即加速回收）。
-   - 两套策略在全量 393 会话上均实现 **4/4 容量全胜且零退化**（`AL-KV` 较 `lru` 节省 **1,901 万** 重计算 token，较 `slru` / `priority` / `tlru` 分别节省 **9.4 亿 / 10.2 亿 / 17.4 亿** token），并在各场景切片上紧逼非因果 **Belady Roofline** 理论上界。
+   - 两套策略在全量 393 会话上均实现 **4/4 容量全胜且零退化**（`AL-KV` 较 `lru` 节省 **1,901 万** 重计算 token，较 `slru` / `priority` / `tlru` 分别节省 **9.4 亿 / 10.2 亿 / 17.4 亿** token，8M 容量较 `tlru` 高 `+4.81pp`），并在 `heldout_20 @ 2M` 上收敛多达 **10.4%** 的非因果 **Belady Roofline** 剩余理论空间（重计算降低 `+2.28%`）。
 
 ![分场景切片与 Belady Roofline 对比](docs/figures/scenario_slice_breakdown.png)
 
@@ -50,7 +50,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 
-# 2. 运行全部 38 项单测（对齐边界 / 上游 Oracle / HiSim / 闭环回放 / 创新策略）
+# 2. 运行全部 39 项单测（对齐边界 / 上游 Oracle / HiSim / CLI / 闭环回放 / 创新策略）
 pytest -v
 
 # 3. 使用内置 Demo 轨迹一键跑 6 策略 × 4 容量基准（无需下载大文件）
@@ -84,14 +84,14 @@ python scripts/generate_charts.py
 bash scripts/run_modelscope_studio_48gb.sh --mock
 
 # 单机真机 GPU 4 策略 × 4 容量全自动校准
-MODEL_PATH="Qwen/Qwen2.5-7B-Instruct" \
-TRACE_PATH="data/demo_agentic_trace.json" \
+MODEL_ID="Qwen/Qwen2.5-7B-Instruct" \
+TRACE_INPUT="data/demo_agentic_trace.json" \
 bash scripts/run_modelscope_studio_48gb.sh
 ```
 
 ---
 
-## Stage 3 清场质检
+## 发布清场质检（Release Cleanroom Verification）
 
 ```bash
 python scripts/stage3_cleanroom_check.py

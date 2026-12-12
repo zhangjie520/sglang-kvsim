@@ -105,16 +105,17 @@ def main() -> None:
         return
 
     if args.cmd == "slice-weka":
-        catalog = profile_weka_corpus(args.input, catalog_out=args.catalog_out)
+        catalog = profile_weka_corpus(args.input, output_path=args.catalog_out)
         slices = select_scenario_slices(catalog)
-        summary = {
-            name: {
-                "count": len(spec.session_ids if hasattr(spec, "session_ids") else spec["session_ids"]),
-                "sample_ids": (spec.session_ids if hasattr(spec, "session_ids") else spec["session_ids"])[:3],
-            }
-            for name, spec in slices.items()
-        }
-        print(json.dumps({"corpus_summary": catalog.get("corpus_summary", {}), "slices": summary}, indent=2))
+        summary = {}
+        for name, spec in slices.items():
+            if isinstance(spec, dict) and "session_ids" in spec:
+                sids = list(spec["session_ids"])
+                summary[name] = {"count": len(sids), "sample_ids": sids[:3]}
+            elif hasattr(spec, "session_ids"):
+                sids = list(spec.session_ids)
+                summary[name] = {"count": len(sids), "sample_ids": sids[:3]}
+        print(json.dumps({"summary": catalog.get("summary", {}), "slices": summary}, indent=2))
         return
 
     if args.cmd == "simulate":
@@ -206,8 +207,9 @@ def main() -> None:
             capacity_tokens=args.capacity_tokens,
             model=args.model,
             time_scale=args.time_scale,
+            send_extra_body=False,
         )
-        print(json.dumps(report, indent=2, ensure_ascii=False))
+        print(json.dumps(report.to_dict(), indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":
